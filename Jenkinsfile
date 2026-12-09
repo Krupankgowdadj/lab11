@@ -8,6 +8,7 @@ pipeline {
     }
 
     stages {
+
         stage('1. Checkout Code') {
             steps {
                 checkout scm
@@ -16,7 +17,11 @@ pipeline {
 
         stage('2. Application Build & Test') {
             steps {
-              bat 'C:\\Users\\student\\AppData\\Local\\Microsoft\\WindowsApps\\python.exe'
+                bat '''
+                    python --version
+                    python -m pip install -r requirements.txt
+                    python -m pytest
+                '''
             }
         }
 
@@ -29,7 +34,7 @@ pipeline {
         stage('4. Push Image to Registry') {
             steps {
                 bat "docker push ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
-                  }
+            }
         }
     }
 
@@ -37,6 +42,9 @@ pipeline {
         success {
             echo "Pipeline succeeded! Image ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} is available locally and in the registry."
         }
+
+        failure {
+            echo "Pipeline failed! Please check the Jenkins console output."
+        }
     }
 }
-
